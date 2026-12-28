@@ -68,6 +68,8 @@ def dividir(t):
     return " ".join(pal[:i]), " ".join(pal[i:])
 
 voz = os.getenv("VOZ") or "es-CO-GonzaloNeural"
+momento = (os.getenv("MOMENTO") or "general").lower()
+momento = {"mañana": "mañana", "noche": "noche"}.get(momento, "general")
 texto = " ".join((os.getenv("TEXTO") or "").split())
 if texto:
     cita = (os.getenv("CITA") or "").strip() or "La Palabra de hoy"
@@ -76,6 +78,11 @@ if texto:
     gancho = (os.getenv("GANCHO") or "").strip() or g
     oracion = (os.getenv("ORACION") or "").strip() or o
     pregunta = q
+    if momento != "general":
+        if not os.getenv("GANCHO"):
+            gancho = ("Antes de dormir: " if momento == "noche" else "Antes de empezar tu día: ") + gancho
+        if not os.getenv("ORACION"):
+            oracion = oracion.replace("Señor, ", f"Señor, en esta {momento}, ", 1)
 else:
     cita = os.getenv("VERSICULO") or "Salmos 30:5"
     gancho, p1, p2, oracion, pregunta = V[cita]
@@ -144,13 +151,18 @@ BW, BH = 1188, 2112
 def cielo(seed):
     r = np.random.default_rng(seed)
     y = np.linspace(0,1,BH)[:,None,None]
-    arr = np.array([8,12,32])*(1-y) + np.array([[40,35,70],[70,45,55],[25,50,75]][seed])*y
+    arriba, abajo, estrellas, montes = {
+      "noche": ((8,12,32), [(40,35,70),(70,45,55),(25,50,75)], 260, [(24,22,40),(12,12,24),(5,6,12)]),
+      "mañana": ((48,82,128), [(240,160,95),(232,140,125),(225,180,110)], 0, [(92,70,88),(58,48,66),(30,28,40)]),
+      "general": ((22,36,70), [(150,90,100),(175,110,80),(70,110,135)], 0, [(48,40,64),(30,26,44),(14,14,24)]),
+    }[momento]
+    arr = np.array(arriba)*(1-y) + np.array(abajo[seed])*y
     img = Image.fromarray(np.repeat(arr,BW,1).astype(np.uint8))
     d = ImageDraw.Draw(img)
-    for _ in range(260):
+    for _ in range(estrellas):
         x, yy = r.integers(0,BW), r.integers(0,int(BH*.65)); s = int(r.integers(1,4))
         d.ellipse((x,yy,x+s,yy+s), fill=(230,225,210))
-    for capa,col in enumerate([(24,22,40),(12,12,24),(5,6,12)]):
+    for capa,col in enumerate(montes):
         base = BH*(.74+capa*.08); fase = r.random()*6
         pts = [(x, base + 70*math.sin(x/170+fase) + 30*math.sin(x/61+fase)) for x in range(0,BW+20,20)]
         d.polygon(pts+[(BW,BH),(0,BH)], fill=col)

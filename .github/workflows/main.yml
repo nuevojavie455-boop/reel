@@ -16,6 +16,13 @@ on:
         description: "Oración (opcional)"
       id:
         description: "Identificador (lo llena la app)"
+      momento:
+        description: "Momento"
+        type: choice
+        options:
+          - general
+          - mañana
+          - noche
       voz:
         description: "Voz"
         type: choice
@@ -45,6 +52,7 @@ jobs:
           GANCHO: ${{ inputs.gancho }}
           ORACION: ${{ inputs.oracion }}
           VOZ: ${{ inputs.voz }}
+          MOMENTO: ${{ inputs.momento }}
         run: python reel.py
       - name: Publicar el MP4
         env:

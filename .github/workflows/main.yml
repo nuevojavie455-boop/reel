@@ -7,6 +7,7 @@ on:
         description: "Versículo"
         type: choice
         options:
+          - Todos
           - Salmos 30:5
           - Salmos 66:18-19
           - Jeremías 29:13
@@ -23,6 +24,11 @@ on:
 jobs:
   crear:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cita: ${{ fromJSON(inputs.versiculo == 'Todos' && '["Salmos 30:5","Salmos 66:18-19","Jeremías 29:13","Mateo 7:7","1 Juan 4:11","Marcos 11:25"]' || format('["{0}"]', inputs.versiculo)) }}
+    name: ${{ matrix.cita }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
@@ -35,10 +41,15 @@ jobs:
           pip install edge-tts pillow numpy
       - name: Crear el Reel
         env:
-          VERSICULO: ${{ inputs.versiculo }}
+          VERSICULO: ${{ matrix.cita }}
           VOZ: ${{ inputs.voz }}
         run: python reel.py
+      - name: Preparar nombre
+        id: nombre
+        env:
+          CITA: ${{ matrix.cita }}
+        run: echo "valor=$(echo "$CITA" | tr ' :' '__')" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
-          name: reel-listo
+          name: reel-${{ steps.nombre.outputs.valor }}
           path: salida/

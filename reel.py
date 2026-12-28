@@ -41,6 +41,26 @@ V = {
 # La versión de Marcos conserva el texto completo
 m = list(V["Marcos 11:25"]); m[2] = "para que también vuestro Padre que está en los cielos os perdone a vosotros vuestras ofensas."; V["Marcos 11:25"] = tuple(m)
 
+# raíces de palabras -> (gancho, oración, pregunta)
+TEMAS = [
+ (("perdon","ofensa"), "¿Cargas una herida que aún duele?", "Señor, sana mi corazón y ayúdame a perdonar como tú me perdonas. Amén.", "¿Por qué corazón herido oramos hoy?"),
+ (("llor","trist","angust","quebrant","dolor","consol"), "¿Tu corazón está cansado de llorar?", "Señor, te entrego mi tristeza. Abrázame y devuélveme la alegría. Amén.", "¿Por quién oramos hoy?"),
+ (("tem","mied","esfuerz","valient"), "¿El miedo no te deja tranquilo?", "Señor, quita mi temor y dame valor. Sé que caminas conmigo. Amén.", "¿Qué temor le entregas hoy a Dios?"),
+ (("paz","descans","acost","sueñ","carga"), "¿Te cuesta encontrar descanso?", "Señor, calma mi mente y dame tu paz. En ti quiero descansar. Amén.", "¿Qué te quita la paz hoy?"),
+ (("sana","enferm","salud"), "¿Necesitas que Dios sane algo en ti?", "Señor, pongo en tus manos mi salud y la de los míos. Danos fortaleza. Amén.", "¿Por la salud de quién oramos?"),
+ (("amor","amar","amad","amó"), "¿Necesitas sentirte amado?", "Señor, gracias por tu amor. Enséñame a amar como tú. Amén.", "¿A quién quieres bendecir hoy?"),
+ (("ped","pid","busc","clam","súplica","orar","orando","llam"), "¿Sigues esperando una respuesta?", "Señor, hoy te busco y te presento mi petición. Dame fe para esperar. Amén.", "¿Qué le quieres pedir hoy a Dios?"),
+ (("confí","fe ","camino","esper"), "¿No sabes qué camino tomar?", "Señor, confío en ti. Guía mis decisiones y afirma mis pasos. Amén.", "¿En qué necesitas la guía de Dios?"),
+ (("graci","alab","bendi","miserico"), "¿Ya agradeciste hoy?", "Señor, gracias por tu bondad y por cada bendición de este día. Amén.", "¿Por qué le das gracias a Dios hoy?"),
+]
+
+def generar(t):
+    t = " " + "".join(c if c.isalpha() else " " for c in t.lower()) + " "
+    puntos = [sum(t.count(" " + r) for r in tema[0]) for tema in TEMAS]
+    if not max(puntos):
+        return ("Detente un momento. Esto es para ti.", "Señor, hoy recibo tu palabra. Guarda mi corazón y guía mis pasos. Amén.", "¿Por quién oramos hoy?")
+    return TEMAS[puntos.index(max(puntos))][1:]
+
 def dividir(t):
     pal = t.split()
     cand = [i for i in range(2, len(pal)-1) if pal[i-1][-1] in ",;:."] or [len(pal)//2]
@@ -52,9 +72,10 @@ texto = " ".join((os.getenv("TEXTO") or "").split())
 if texto:
     cita = (os.getenv("CITA") or "").strip() or "La Palabra de hoy"
     p1, p2 = dividir(texto)
-    gancho = (os.getenv("GANCHO") or "").strip() or "Detente un momento. Esto es para ti."
-    oracion = (os.getenv("ORACION") or "").strip() or "Señor, hoy recibo tu palabra. Guarda mi corazón y guía mis pasos. Amén."
-    pregunta = "¿Por quién oramos hoy?"
+    g, o, q = generar(texto)
+    gancho = (os.getenv("GANCHO") or "").strip() or g
+    oracion = (os.getenv("ORACION") or "").strip() or o
+    pregunta = q
 else:
     cita = os.getenv("VERSICULO") or "Salmos 30:5"
     gancho, p1, p2, oracion, pregunta = V[cita]

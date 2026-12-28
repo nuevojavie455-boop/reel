@@ -41,9 +41,23 @@ V = {
 # La versión de Marcos conserva el texto completo
 m = list(V["Marcos 11:25"]); m[2] = "para que también vuestro Padre que está en los cielos os perdone a vosotros vuestras ofensas."; V["Marcos 11:25"] = tuple(m)
 
-cita = os.getenv("VERSICULO") or "Salmos 30:5"
+def dividir(t):
+    pal = t.split()
+    cand = [i for i in range(2, len(pal)-1) if pal[i-1][-1] in ",;:."] or [len(pal)//2]
+    i = min(cand, key=lambda i: abs(len(" ".join(pal[:i])) - len(t)/2))
+    return " ".join(pal[:i]), " ".join(pal[i:])
+
 voz = os.getenv("VOZ") or "es-CO-GonzaloNeural"
-gancho, p1, p2, oracion, pregunta = V[cita]
+texto = " ".join((os.getenv("TEXTO") or "").split())
+if texto:
+    cita = (os.getenv("CITA") or "").strip() or "La Palabra de hoy"
+    p1, p2 = dividir(texto)
+    gancho = (os.getenv("GANCHO") or "").strip() or "Detente un momento. Esto es para ti."
+    oracion = (os.getenv("ORACION") or "").strip() or "Señor, hoy recibo tu palabra. Guarda mi corazón y guía mis pasos. Amén."
+    pregunta = "¿Por quién oramos hoy?"
+else:
+    cita = os.getenv("VERSICULO") or "Salmos 30:5"
+    gancho, p1, p2, oracion, pregunta = V[cita]
 os.makedirs("salida", exist_ok=True)
 
 def run(*a): subprocess.run(a, check=True)
@@ -240,7 +254,7 @@ os.remove("salida/audio.wav")
 vista.save("salida/vista_previa.jpg", quality=90)
 
 tema = {"Salmos 30:5":"la tristeza","Salmos 66:18-19":"ser escuchado","Jeremías 29:13":"buscar a Dios",
-        "Mateo 7:7":"pedir con fe","1 Juan 4:11":"amar al prójimo","Marcos 11:25":"perdonar"}[cita]
+        "Mateo 7:7":"pedir con fe","1 Juan 4:11":"amar al prójimo","Marcos 11:25":"perdonar"}.get(cita, "hoy")
 with open("salida/publicacion.txt","w",encoding="utf-8") as f:
     f.write(f"TÍTULO: Oración para {tema} | {cita}\n\nDESCRIPCIÓN:\n{gancho} Haz una pausa y ora con nosotros con {cita}. 🙏\n{pregunta}\n\n#OracionesDiarias #Oración #{tema.title().replace(' ','')} #Fe #Biblia #Dios\n")
 
